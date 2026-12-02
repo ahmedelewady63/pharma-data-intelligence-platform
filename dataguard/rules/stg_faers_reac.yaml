@@ -1,0 +1,30 @@
+# Rules for stg_faers_reac. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_faers_reac
+id_fields: ['primaryid', 'pt']
+rules:
+  - id: stg_faers_reac.primaryid.not_null
+    field: primaryid
+    type: not_null
+    severity: error
+  - id: stg_faers_reac.pt.not_null
+    field: pt
+    type: not_null
+    severity: error
+  # contract grain: one row per primaryid x pt
+  - id: stg_faers_reac.primary_key.unique
+    type: unique
+    severity: error
+    fields: ['primaryid', 'pt']
+  # orphan reaction rows; pass the demo primaryid values as reference data
+  - id: stg_faers_reac.primaryid.in_demo
+    field: primaryid
+    type: referential
+    severity: error
+    reference: 'stg_faers_demo.primaryid'
+  # Counts above 100 are rare (1,251 reports in the profiled data) and go to review, never deleted.
+  - id: stg_faers_reac.primaryid.group_size
+    type: max_group_size
+    severity: warning
+    key: 'primaryid'
+    max: 100

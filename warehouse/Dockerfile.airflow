@@ -1,0 +1,10 @@
+# Airflow image for the Member 6 batch DAG (used by docker-compose.yml).
+# The stock apache/airflow image has no dbt, duckdb or pymssql, so the DAG's shell tasks
+# would fail. The project dependencies go into their OWN virtualenv, not Airflow's, so the
+# pins in requirements.txt can never clash with Airflow's constraints.
+# Base tag pinned (never latest, per D7); python3.11 matches the team's Python 3.11.9.
+FROM apache/airflow:2.10.5-python3.11
+
+COPY requirements.txt /tmp/pharma-requirements.txt
+RUN python -m venv /home/airflow/pharma-venv \
+    && /home/airflow/pharma-venv/bin/pip install --no-cache-dir -r /tmp/pharma-requirements.txt

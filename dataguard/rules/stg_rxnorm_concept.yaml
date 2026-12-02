@@ -1,0 +1,27 @@
+# Rules for stg_rxnorm_concept. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_rxnorm_concept
+id_fields: ['RXCUI', 'TTY', 'STR']
+rules:
+  - id: stg_rxnorm_concept.RXCUI.not_null
+    field: RXCUI
+    type: not_null
+    severity: error
+  - id: stg_rxnorm_concept.SAB.not_null
+    field: SAB
+    type: not_null
+    severity: error
+  - id: stg_rxnorm_concept.TTY.not_null
+    field: TTY
+    type: not_null
+    severity: error
+  - id: stg_rxnorm_concept.STR.not_null
+    field: STR
+    type: not_null
+    severity: error
+  # contract note lists these term types
+  - id: stg_rxnorm_concept.tty.set_in
+    field: TTY
+    type: set_in
+    severity: warning
+    values: ['IN', 'PIN', 'MIN', 'BN', 'SCD', 'SBD']

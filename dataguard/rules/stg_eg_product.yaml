@@ -1,0 +1,9 @@
+# Rules for stg_eg_product. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_eg_product
+id_fields: ['commercial_name_en']
+rules:
+  - id: stg_eg_product.commercial_name_en.not_null
+    field: commercial_name_en
+    type: not_null
+    severity: error

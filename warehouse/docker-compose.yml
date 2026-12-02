@@ -1,0 +1,40 @@
+# Run from the repository root with:
+# docker compose -f .\warehouse\docker-compose.yml --env-file .\.env up --build -d
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    image: pharma-airflow:2.10.5
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/pharma/warehouse/airflow/dags
+      PHARMA_REPO_ROOT: /opt/pharma
+      DIR_DATA: /opt/pharma/data
+      PYTHONPATH: /opt/pharma
+      DUCKDB_THREADS: "1"
+      DUCKDB_MEMORY_LIMIT: 4GB
+      INGESTION_DUCKDB_MEMORY_LIMIT: 4GB
+      DUCKDB_TEMP_DIRECTORY: /opt/pharma/data/tmp/duckdb_ingestion
+      PHARMA_PYTHON: /home/airflow/pharma-venv/bin/python
+      PHARMA_DBT: /home/airflow/pharma-venv/bin/dbt
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+    volumes:
+      - ..:/opt/pharma
+    ports:
+      - "18080:8080"
+
+  streamlit:
+    image: python:3.11.9-slim
+    working_dir: /opt/pharma/warehouse
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements-dashboard.txt
+             && streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0"
+    environment:
+      DIR_DATA: /opt/pharma/data
+    volumes:
+      - ..:/opt/pharma
+    ports:
+      - "8501:8501"

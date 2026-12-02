@@ -1,0 +1,8 @@
+Member 2 code handoff - apply at repository root.
+This contains matching source, its tests, and the RapidFuzz requirement. It contains no raw/staging or generated health data.
+
+Copy matching files into your clone's matching folder, then run:
+  .\.venv\Scripts\python.exe -m pytest matching\test_engine.py matching\test_evaluate.py matching\test_normalize.py -q
+
+The folder includes shared functions/classes imported from common/interfaces.py; this is not a standalone Python package.
+Do not alter contracts/common interfaces without a contracts PR and required member approvals.

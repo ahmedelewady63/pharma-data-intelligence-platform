@@ -1,0 +1,232 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Role-playing calendar (event, fda, effective, effective_generic). One row per day plus Unknown.
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+
+  - name: dim_sex
+    description: Static seed F, M, UNK, NS plus Unknown.
+    columns:
+      - name: sex_key
+        tests: [unique, not_null]
+      - name: sex
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['F', 'M', 'UNK', 'NS']
+
+  - name: dim_country
+    description: Role-playing country (reporter, occurrence).
+    columns:
+      - name: country_key
+        tests: [unique, not_null]
+
+  - name: dim_patient
+    description: One row per distinct (age, age_cod). Sex is on dim_report.
+    columns:
+      - name: patient_key
+        tests: [unique, not_null]
+
+  - name: dim_report
+    description: FAERS report hub. One row per retained report version.
+    columns:
+      - name: report_key
+        tests: [unique, not_null]
+      - name: primaryid
+        tests:
+          - unique:
+              config:
+                where: "report_key != -1"
+          - not_null:
+              config:
+                where: "report_key != -1"
+      - name: sex_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sex')
+                field: sex_key
+      - name: patient_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: patient_key
+      - name: reporter_country_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country_key
+      - name: occr_country_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country_key
+      - name: event_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: fda_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+  - name: dim_reaction
+    columns:
+      - name: reaction_key
+        tests: [unique, not_null]
+      - name: pt
+        tests:
+          - unique:
+              config:
+                where: "reaction_key != -1"
+
+  - name: dim_outcome
+    columns:
+      - name: outcome_key
+        tests: [unique, not_null]
+
+  - name: dim_drug
+    description: Reported drug with match result and rxnorm_key. Unmatched -> -1.
+    columns:
+      - name: drug_key
+        tests: [unique, not_null]
+      - name: rxnorm_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rxnorm')
+                field: rxnorm_key
+      - name: match_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['MATCHED', 'NEEDS_REVIEW', 'UNMATCHED', 'CONFLICT']
+              config:
+                where: "drug_key != -1"
+
+  - name: dim_rxnorm
+    description: Standard concept hub (RXCUI).
+    columns:
+      - name: rxnorm_key
+        tests: [unique, not_null]
+      - name: rxcui
+        tests:
+          - unique:
+              config:
+                where: "rxnorm_key != -1"
+
+  - name: dim_rxnorm_ndc
+    columns:
+      - name: rxnorm_ndc_key
+        tests: [unique, not_null]
+      - name: rxnorm_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rxnorm')
+                field: rxnorm_key
+
+  - name: dim_rxnorm_relation
+    columns:
+      - name: rxnorm_relation_key
+        tests: [unique, not_null]
+      - name: rxnorm_key_1
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rxnorm')
+                field: rxnorm_key
+      - name: rxnorm_key_2
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rxnorm')
+                field: rxnorm_key
+
+  - name: dim_manufacturer
+    columns:
+      - name: manufacturer_key
+        tests: [unique, not_null]
+
+  - name: dim_product_us
+    description: FDA NDC product level, distinct from package level.
+    columns:
+      - name: product_us_key
+        tests: [unique, not_null]
+      - name: manufacturer_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_manufacturer')
+                field: manufacturer_key
+      - name: rxnorm_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rxnorm')
+                field: rxnorm_key
+
+  - name: dim_package_us
+    columns:
+      - name: package_us_key
+        tests: [unique, not_null]
+      - name: product_us_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product_us')
+                field: product_us_key
+
+  - name: dim_product_nadac
+    columns:
+      - name: product_nadac_key
+        tests: [unique, not_null]
+      - name: rxnorm_ndc_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rxnorm_ndc')
+                field: rxnorm_ndc_key
+
+  - name: dim_product_eg
+    columns:
+      - name: product_eg_key
+        tests: [unique, not_null]
+      - name: manufacturer_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_manufacturer')
+                field: manufacturer_key
+      - name: rxnorm_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rxnorm')
+                field: rxnorm_key

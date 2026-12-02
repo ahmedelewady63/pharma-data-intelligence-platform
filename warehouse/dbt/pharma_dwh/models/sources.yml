@@ -1,0 +1,41 @@
+version: 2
+
+sources:
+  # M1 staging pack. 'sample' = committed sample pack (default);
+  # 'staging' = the real M1 dev pack unzipped into $DIR_DATA/staging/
+  # (scripts/run_real.sh passes --vars "staging_subdir: staging").
+  - name: staging
+    meta:
+      external_location: "{{ env_var('DIR_DATA', 'data') }}/{{ var('staging_subdir') }}/{name}.parquet"
+    tables:
+      - name: stg_faers_demo
+      - name: stg_faers_drug
+      - name: stg_faers_reac
+      - name: stg_faers_outc
+      - name: stg_ndc_product
+      - name: stg_ndc_package
+      - name: stg_rxnorm_concept
+      - name: stg_rxnorm_ndc
+      - name: stg_rxnorm_relation
+      - name: stg_nadac
+      - name: stg_eg_product
+
+  # M2 match outputs (real matcher v1 Parquet, committed in the pack).
+  - name: matching
+    meta:
+      external_location: "{{ env_var('DIR_DATA', 'data') }}/processed/matching/{name}.parquet"
+    tables:
+      - name: match_drug
+      - name: match_product_us
+      - name: match_product_eg
+
+  # M5 streaming results, exported from SQL Server by scripts/extract_m5.py
+  # (full reload each run: M5 upserts by event_id, so rows can change).
+  - name: m5
+    meta:
+      external_location: "{{ env_var('DIR_DATA', 'data') }}/processed/m5/{name}.parquet"
+    tables:
+      - name: m5_processed
+      - name: m5_rejected
+      - name: m5_needs_review
+      - name: m5_metrics

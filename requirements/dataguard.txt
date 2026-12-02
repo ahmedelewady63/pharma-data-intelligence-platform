@@ -1,0 +1,6 @@
+# Member 3 (dataguard/). Lower bounds only: PDF D11 says to pin exact versions after the
+# team's install-together test on Python 3.11.9. Pin them then; do not guess pins now.
+-r ../requirements-dev.txt
+duckdb>=1.0
+pyarrow>=15.0
+pyyaml>=6.0

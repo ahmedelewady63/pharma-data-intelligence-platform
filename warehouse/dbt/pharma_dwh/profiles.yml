@@ -1,0 +1,13 @@
+pharma_dwh:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # The single warehouse file. M6 is the only writer (spec Part E1).
+      path: "{{ env_var('DIR_DATA', 'data') }}/warehouse/pharma.duckdb"
+      threads: "{{ env_var('DUCKDB_THREADS', '4') | int }}"
+      settings:
+        # Real-data runs scan ~50M-row Parquet files; let DuckDB spill instead
+        # of dying on RAM. Override per machine with DUCKDB_MEMORY_LIMIT.
+        memory_limit: "{{ env_var('DUCKDB_MEMORY_LIMIT', '4GB') }}"
+        preserve_insertion_order: false

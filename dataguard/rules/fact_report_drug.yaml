@@ -1,0 +1,11 @@
+# Rules for fact_report_drug. Seed check: report_key exists in dim_report (referential integrity).
+# Needs the dim_report.report_key values passed in as reference data. M6's dbt relationships
+# test covers the same thing; agree with M6 which one runs so they do not duplicate.
+source: fact_report_drug
+id_fields: ['report_key', 'drug_seq']
+rules:
+  - id: fact_report_drug.report_key.in_dim_report
+    field: report_key
+    type: referential
+    severity: error
+    reference: 'dim_report.report_key'

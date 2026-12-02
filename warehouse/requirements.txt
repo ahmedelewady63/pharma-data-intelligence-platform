@@ -1,0 +1,13 @@
+# Member 6 venv (Python 3.11.9). DuckDB version is pinned because surrogate
+# keys are hash-based and must stay stable across runs (decision D4).
+dbt-core==1.12.7
+dbt-duckdb==1.11.1
+duckdb==1.5.6
+pandas==2.2.3
+pyarrow==18.1.0
+# M2 matching engine (staged under matching/); needed for scripts/run_real.sh
+# only when regenerating match outputs, not for dbt build itself.
+rapidfuzz>=3.14,<4
+# M5 streaming results are read from SQL Server by scripts/extract_m5.py (pure Python wheel, no ODBC driver needed).
+pymssql>=2.3
+pyodbc>=5.1; platform_system == "Windows"

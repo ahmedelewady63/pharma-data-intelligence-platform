@@ -1,0 +1,78 @@
+# Rules for stg_nadac. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_nadac
+id_fields: ['ndc', 'effective_date']
+rules:
+  - id: stg_nadac.ndc.not_null
+    field: ndc
+    type: not_null
+    severity: error
+  - id: stg_nadac.nadac_per_unit.not_null
+    field: nadac_per_unit
+    type: not_null
+    severity: error
+  - id: stg_nadac.effective_date.not_null
+    field: effective_date
+    type: not_null
+    severity: error
+  - id: stg_nadac.as_of_date.not_null
+    field: as_of_date
+    type: not_null
+    severity: error
+  # seed check: ndc is 11 digits, digits only
+  - id: stg_nadac.ndc.digits11
+    field: ndc
+    type: regex
+    severity: error
+    pattern: '^\d{11}$'
+  # seed check: every date converts (source format M/D/YYYY, staged as a date)
+  - id: stg_nadac.effective_date.date
+    field: effective_date
+    type: date
+    severity: error
+  # seed check: every date converts
+  - id: stg_nadac.as_of_date.date
+    field: as_of_date
+    type: date
+    severity: error
+  # seed check: effective_date <= as_of_date
+  - id: stg_nadac.effective_date.not_after_as_of_date
+    field: effective_date
+    type: date_order
+    severity: error
+    not_after: 'as_of_date'
+  # seed check: (ndc, effective_date) is unique after dedupe
+  - id: stg_nadac.primary_key.unique
+    type: unique
+    severity: error
+    fields: ['ndc', 'effective_date']
+  # seed check: nadac_per_unit is greater than 0
+  - id: stg_nadac.nadac_per_unit.positive
+    field: nadac_per_unit
+    type: range
+    severity: error
+    min_exclusive: 0
+  # seed check; enums.yaml: nadac_pricing_unit
+  - id: stg_nadac.pricing_unit.set_in
+    field: pricing_unit
+    type: set_in
+    severity: error
+    values: ['EA', 'ML', 'GM']
+  # seed check: otc is Y or N
+  - id: stg_nadac.otc.set_in
+    field: otc
+    type: set_in
+    severity: error
+    values: ['Y', 'N']
+  # Real staging profile: the source contains the combined value C/I.
+  - id: stg_nadac.pharmacy_type_indicator.set_in
+    field: pharmacy_type_indicator
+    type: set_in
+    severity: warning
+    values: ['C/I']
+  # Real staging profile includes the two additional CMS classifications.
+  - id: stg_nadac.classification.set_in
+    field: classification_for_rate_setting
+    type: set_in
+    severity: warning
+    values: ['B', 'G', 'B-ANDA', 'B-BIO']

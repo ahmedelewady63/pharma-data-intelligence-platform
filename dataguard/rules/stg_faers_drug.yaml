@@ -1,0 +1,36 @@
+# Rules for stg_faers_drug. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_faers_drug
+id_fields: ['primaryid', 'drug_seq']
+rules:
+  - id: stg_faers_drug.primaryid.not_null
+    field: primaryid
+    type: not_null
+    severity: error
+  - id: stg_faers_drug.drug_seq.not_null
+    field: drug_seq
+    type: not_null
+    severity: error
+  # contract grain: one row per primaryid x drug_seq
+  - id: stg_faers_drug.primary_key.unique
+    type: unique
+    severity: error
+    fields: ['primaryid', 'drug_seq']
+  # enums.yaml: faers_role_cod
+  - id: stg_faers_drug.role_cod.set_in
+    field: role_cod
+    type: set_in
+    severity: warning
+    values: ['PS', 'SS', 'C', 'I']
+  # contract: only reports kept in stg_faers_demo; pass the demo primaryid values as reference data
+  - id: stg_faers_drug.primaryid.in_demo
+    field: primaryid
+    type: referential
+    severity: error
+    reference: 'stg_faers_demo.primaryid'
+  # p99.9 is 91; counts above 100 are rare and are routed to review, never deleted.
+  - id: stg_faers_drug.primaryid.group_size
+    type: max_group_size
+    severity: warning
+    key: 'primaryid'
+    max: 100

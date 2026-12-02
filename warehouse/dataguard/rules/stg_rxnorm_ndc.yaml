@@ -1,0 +1,27 @@
+# Rules for stg_rxnorm_ndc. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_rxnorm_ndc
+id_fields: ['RXCUI', 'ATV']
+rules:
+  - id: stg_rxnorm_ndc.RXCUI.not_null
+    field: RXCUI
+    type: not_null
+    severity: error
+  - id: stg_rxnorm_ndc.ATN.not_null
+    field: ATN
+    type: not_null
+    severity: error
+  - id: stg_rxnorm_ndc.SAB.not_null
+    field: SAB
+    type: not_null
+    severity: error
+  - id: stg_rxnorm_ndc.ATV.not_null
+    field: ATV
+    type: not_null
+    severity: error
+  # contract: NDC code, 11 digits without dashes (warning until confirmed on real data)
+  - id: stg_rxnorm_ndc.atv.digits11
+    field: ATV
+    type: regex
+    severity: warning
+    pattern: '^\d{11}$'

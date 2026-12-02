@@ -1,0 +1,10 @@
+.env
+.venv/
+*.duckdb
+*.duckdb.wal
+data/warehouse/
+data/processed/
+dbt/pharma_dwh/target/
+dbt/pharma_dwh/logs/
+dbt/pharma_dwh/dbt_packages/
+__pycache__/

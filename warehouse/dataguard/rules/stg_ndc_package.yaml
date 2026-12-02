@@ -1,0 +1,19 @@
+# Rules for stg_ndc_package. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_ndc_package
+id_fields: ['ndcpackagecode']
+rules:
+  - id: stg_ndc_package.productndc.not_null
+    field: productndc
+    type: not_null
+    severity: error
+  - id: stg_ndc_package.ndcpackagecode.not_null
+    field: ndcpackagecode
+    type: not_null
+    severity: error
+  # contract: dashed labeler-product-package code
+  - id: stg_ndc_package.ndcpackagecode.dashed
+    field: ndcpackagecode
+    type: regex
+    severity: warning
+    pattern: '^\d{4,5}-\d{3,4}-\d{1,2}$'

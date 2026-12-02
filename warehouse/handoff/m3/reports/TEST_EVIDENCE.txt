@@ -1,0 +1,12 @@
+Test evidence (sandbox, Linux, Python 3.10, full project tree = her 38 installer files + repo common/contracts/tests)
+Run: 2026-11-25 19:20 UTC
+..........................                                               [100%]
+98 passed in 8.81s
+All checks passed!
+41 files already formatted
+duckdb 1.0.0: 98 passed in 7.87s
+duckdb 1.6.0.dev214: 98 passed in 14.50s
+duckdb 1.5.6 (main run above). Her laptop (Windows, project .venv): duckdb 2.0.1, pyarrow 26.0.1, update installed and the full test suite printed '98 passed' (photo of her screen, 25 Nov 2026 about 22:00 Cairo time).
+Not run on her laptop: the 49.5M-row FAERS tables (memory/time were measured on Linux only).
+
+Update 2 (25 Nov 2026 night): bug fix in duckdb_profile.py (profile crashed on numeric columns); new test tests/test_dataguard_profile_numeric.py; sandbox duckdb 1.5.6: 99 passed, ruff clean. Laptop result for 99 is printed by the update script when she runs it.

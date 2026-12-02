@@ -1,0 +1,14 @@
+# Rules for stg_ndc_product. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_ndc_product
+id_fields: ['productndc']
+rules:
+  - id: stg_ndc_product.productndc.not_null
+    field: productndc
+    type: not_null
+    severity: error
+  # contract: productndc is unique
+  - id: stg_ndc_product.productndc.unique
+    type: unique
+    severity: error
+    fields: ['productndc']

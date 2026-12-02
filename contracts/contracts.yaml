@@ -150,7 +150,7 @@ staging_reference:
 
 # ------------------------------------------------------------------
 # 3) مخرجات Member 2: Matching (جداول داخلية، مش جزء من الـ star schema)
-#    أعمدة method و score للمتابعة والـ DataGuard بس، وما بتدخلش الموديل.
+#    method = كيف حصلت المطابقة؛ status = هل النتيجة محسومة أو تحتاج مراجعة.
 # ------------------------------------------------------------------
 matching:
   match_drug:
@@ -161,6 +161,7 @@ matching:
       - {name: prod_ai,      type: varchar, nullable: true}
       - {name: RXCUI,        type: varchar, nullable: true, note: "NULL = Unknown"}
       - {name: match_method, type: varchar, nullable: false, note: "exact, brand_to_ingredient, fuzzy, none"}
+      - {name: match_status, type: varchar, nullable: false, note: "MATCHED, NEEDS_REVIEW, UNMATCHED, CONFLICT"}
       - {name: match_score,  type: double,  nullable: false}
   match_product_us:
     owner: member_2
@@ -169,6 +170,7 @@ matching:
       - {name: productndc,   type: varchar, nullable: false}
       - {name: RXCUI,        type: varchar, nullable: true}
       - {name: match_method, type: varchar, nullable: false, note: "ndc_code, substance, none"}
+      - {name: match_status, type: varchar, nullable: false, note: "MATCHED, NEEDS_REVIEW, UNMATCHED, CONFLICT"}
       - {name: match_score,  type: double,  nullable: false}
   match_product_eg:
     owner: member_2
@@ -177,6 +179,7 @@ matching:
       - {name: commercial_name_en, type: varchar, nullable: false}
       - {name: RXCUI,              type: varchar, nullable: true}
       - {name: match_method,       type: varchar, nullable: false, note: "ingredient, ingredient_set, fuzzy, none"}
+      - {name: match_status,       type: varchar, nullable: false, note: "MATCHED, NEEDS_REVIEW, UNMATCHED, CONFLICT"}
       - {name: match_score,        type: double,  nullable: false}
 
 # ------------------------------------------------------------------

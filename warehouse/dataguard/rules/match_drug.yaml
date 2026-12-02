@@ -1,0 +1,26 @@
+# Rules for match_drug. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: match_drug
+id_fields: ['drugname', 'prod_ai']
+rules:
+  - id: match_drug.match_method.not_null
+    field: match_method
+    type: not_null
+    severity: error
+  - id: match_drug.match_score.not_null
+    field: match_score
+    type: not_null
+    severity: error
+  # contract note
+  - id: match_drug.match_method.set_in
+    field: match_method
+    type: set_in
+    severity: error
+    values: ['exact', 'brand_to_ingredient', 'fuzzy', 'none']
+  # interface rule: confidence is between 0 and 1
+  - id: match_drug.match_score.range
+    field: match_score
+    type: range
+    severity: error
+    min: 0
+    max: 1

@@ -2,10 +2,18 @@
 data/*
 !data/README.md
 !data/sample/
+!data/sample/**
+data/sample/staging/
+!data/raw/
+data/raw/**
+!data/raw/faers/
+data/raw/faers/**
+!data/raw/faers/README.md
 *.duckdb
 *.duckdb.wal
 *.zip
 *.RRF
+!data/sample/raw/rxnorm/*.RRF
 *.parquet
 !data/sample/*.parquet
 !tests/fixtures/**
@@ -44,3 +52,7 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+/warehouse/data/processed/
+
+/warehouse/handoff/m2/HANDOFF_PRIVATE.txt

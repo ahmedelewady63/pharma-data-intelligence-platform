@@ -1,0 +1,39 @@
+# Rules for match_product_us. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: match_product_us
+id_fields: ['productndc']
+rules:
+  - id: match_product_us.productndc.not_null
+    field: productndc
+    type: not_null
+    severity: error
+  - id: match_product_us.match_method.not_null
+    field: match_method
+    type: not_null
+    severity: error
+  - id: match_product_us.match_status.not_null
+    field: match_status
+    type: not_null
+    severity: error
+  - id: match_product_us.match_score.not_null
+    field: match_score
+    type: not_null
+    severity: error
+  # contract note
+  - id: match_product_us.match_method.set_in
+    field: match_method
+    type: set_in
+    severity: error
+    values: ['ndc_code', 'substance', 'none']
+  - id: match_product_us.match_status.set_in
+    field: match_status
+    type: set_in
+    severity: error
+    values: ['MATCHED', 'NEEDS_REVIEW', 'UNMATCHED', 'CONFLICT']
+  # interface rule: confidence is between 0 and 1
+  - id: match_product_us.match_score.range
+    field: match_score
+    type: range
+    severity: error
+    min: 0
+    max: 1

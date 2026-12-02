@@ -1,0 +1,30 @@
+# Rules for stg_faers_outc. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_faers_outc
+id_fields: ['primaryid', 'outc_cod']
+rules:
+  - id: stg_faers_outc.primaryid.not_null
+    field: primaryid
+    type: not_null
+    severity: error
+  - id: stg_faers_outc.outc_cod.not_null
+    field: outc_cod
+    type: not_null
+    severity: error
+  # contract grain: one row per primaryid x outc_cod
+  - id: stg_faers_outc.primary_key.unique
+    type: unique
+    severity: error
+    fields: ['primaryid', 'outc_cod']
+  # enums.yaml: faers_outc_cod
+  - id: stg_faers_outc.outc_cod.set_in
+    field: outc_cod
+    type: set_in
+    severity: error
+    values: ['DE', 'LT', 'HO', 'DS', 'CA', 'RI', 'OT']
+  # orphan outcome rows; pass the demo primaryid values as reference data
+  - id: stg_faers_outc.primaryid.in_demo
+    field: primaryid
+    type: referential
+    severity: error
+    reference: 'stg_faers_demo.primaryid'

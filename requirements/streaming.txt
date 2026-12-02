@@ -1,0 +1,5 @@
+# M5 streaming. Install inside the streaming venv only (not in CI).
+pyspark==3.5.9
+psycopg[binary]>=3.1
+pymssql>=2.3
+pyodbc>=5.1; platform_system == "Windows"

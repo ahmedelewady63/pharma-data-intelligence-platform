@@ -1,0 +1,4 @@
+# PROVISIONAL stand-in. requirements/dataguard.txt does `-r ../requirements-dev.txt` (the team's
+# CI dev requirements live at the repo root and were not part of the M3 handoff). Without this
+# file `pip install -r requirements/dataguard.txt` fails. Replace with the team's real file.
+pytest>=8.0

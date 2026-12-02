@@ -1,0 +1,49 @@
+# Rules for streaming FAERS events: DataGuard.validate(event, "FAERS").
+# primaryid and drug_seq are nullable: false in contracts.yaml (stg_faers_drug), so they are
+# not_null here too. drugname is nullable: true in the contract AND in event_schema.json, so by
+# default an empty drugname is ACCEPTED (contract-valid). tests/test_interfaces.py (MockDataGuard)
+# requires an empty drugname to be REJECTED. The two drugname rules below are PROPOSED (status:
+# proposed, off by default) and are the explicit policy choice: RuleDataGuard(drugname_policy=
+# 'accept' (default) | 'review' (warning, NEEDS_REVIEW) | 'reject' (error, REJECTED)).
+# They are NOT contract-derived. Decision 2 in docs/decisions/0002 belongs to the owner.
+source: faers
+rules:
+  - id: faers.primaryid.not_null
+    field: primaryid
+    type: not_null
+    severity: error
+  - id: faers.drug_seq.not_null
+    field: drug_seq
+    type: not_null
+    severity: error
+  # PROPOSED policy 'reject': follows the existing interface test, NOT contract-derived
+  - id: faers.drugname.not_null_interface_test
+    status: proposed
+    field: drugname
+    type: not_null
+    severity: error
+  # PROPOSED policy 'review': empty drugname goes to NEEDS_REVIEW, NOT contract-derived
+  - id: faers.drugname.not_null_review
+    status: proposed
+    field: drugname
+    type: not_null
+    severity: warning
+  # enums.yaml: faers_role_cod
+  - id: faers.role_cod.set_in
+    field: role_cod
+    type: set_in
+    severity: warning
+    values: ['PS', 'SS', 'C', 'I']
+  # contract: F, M, UNK, NS
+  - id: faers.sex.set_in
+    field: sex
+    type: set_in
+    severity: warning
+    values: ['F', 'M', 'UNK', 'NS']
+  # contract: ages above 120 are impossible
+  - id: faers.age.range
+    field: age
+    type: range
+    severity: warning
+    min: 0
+    max: 120

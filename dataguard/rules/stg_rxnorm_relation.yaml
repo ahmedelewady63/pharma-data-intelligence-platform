@@ -1,0 +1,12 @@
+# Rules for stg_rxnorm_relation. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_rxnorm_relation
+rules:
+  - id: stg_rxnorm_relation.RXCUI1.not_null
+    field: RXCUI1
+    type: not_null
+    severity: error
+  - id: stg_rxnorm_relation.RXCUI2.not_null
+    field: RXCUI2
+    type: not_null
+    severity: error

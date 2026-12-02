@@ -1,0 +1,22 @@
+# SQL Server for the streaming results. Local only; the password is a throwaway demo value.
+#   docker compose -f streaming/docker-compose.sqlserver.yml up -d
+#   DATABASE_URL=mssql://sa:Pharma_Str0ng!@localhost:1433/pharma   (the sink creates the database)
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env for the optional local SQL Server container}
+    ports:
+      - "1433:1433"
+    volumes:
+      - pharma-mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  pharma-mssql-data:

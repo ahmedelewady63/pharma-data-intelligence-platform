@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_m5_processed
+    description: "M5 processed events. Unique by event_id (M5 upserts)."
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: match_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [MATCHED, NEEDS_REVIEW, UNMATCHED, CONFLICT]
+      - name: processed_at_utc
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+  - name: stg_m5_rejected
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+  - name: stg_m5_needs_review
+    description: "Subset of processed (M5 dual-write). Never add to processed."
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_m5_processed')
+                field: event_id
+  - name: stg_m5_metrics
+    columns:
+      - name: batch_id
+        data_tests: [not_null, unique]
+  - name: int_m5_events
+    description: "One row per processed event_id; needs_review only flags."
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+  - name: stg_m5_rejected_issues
+    columns:
+      - name: severity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [error, warning]
+              config:
+                severity: warn

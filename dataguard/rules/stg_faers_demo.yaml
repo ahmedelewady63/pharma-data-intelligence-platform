@@ -1,0 +1,57 @@
+# Rules for stg_faers_demo. not_null rules come from contracts.yaml (nullable: false);
+# the other rules come from the contract notes, enums.yaml and dataguard_seed_checks.
+source: stg_faers_demo
+id_fields: ['primaryid']
+rules:
+  - id: stg_faers_demo.primaryid.not_null
+    field: primaryid
+    type: not_null
+    severity: error
+  - id: stg_faers_demo.caseid.not_null
+    field: caseid
+    type: not_null
+    severity: error
+  - id: stg_faers_demo.caseversion.not_null
+    field: caseversion
+    type: not_null
+    severity: error
+  - id: stg_faers_demo.fda_dt.not_null
+    field: fda_dt
+    type: not_null
+    severity: error
+  # contract: unique after dedupe
+  - id: stg_faers_demo.primaryid.unique
+    type: unique
+    severity: error
+    fields: ['primaryid']
+  # contract: impossible ages (>120) are set to NULL by M1
+  - id: stg_faers_demo.age.range
+    field: age
+    type: range
+    severity: warning
+    min: 0
+    max: 120
+  # contract: F, M, UNK, NS
+  - id: stg_faers_demo.sex.set_in
+    field: sex
+    type: set_in
+    severity: warning
+    values: ['F', 'M', 'UNK', 'NS']
+  # contract: event_dt is a date
+  - id: stg_faers_demo.event_dt.date
+    field: event_dt
+    type: date
+    severity: error
+  # M1 keeps source dates outside this range in its existing reject report and stages NULL.
+  # This rule also catches older staging files that still contain implausible date values.
+  - id: stg_faers_demo.event_dt.plausible_range
+    field: event_dt
+    type: date_range
+    severity: error
+    min: '1900-01-01'
+    max: today
+  # contract: fda_dt is a date
+  - id: stg_faers_demo.fda_dt.date
+    field: fda_dt
+    type: date
+    severity: error

@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: fact_report_drug
+    description: "Grain: one row per FAERS report + drug record (primaryid + drug_seq)."
+    columns:
+      - name: report_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_report')
+                field: report_key
+      - name: drug_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_drug')
+                field: drug_key
+
+  - name: fact_report_reaction
+    description: "Grain: one row per report + reaction source row (factless)."
+    columns:
+      - name: report_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_report')
+                field: report_key
+      - name: reaction_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_reaction')
+                field: reaction_key
+
+  - name: fact_report_outcome
+    description: "Grain: one row per report + outcome code (factless)."
+    columns:
+      - name: report_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_report')
+                field: report_key
+      - name: outcome_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_outcome')
+                field: outcome_key
+
+  - name: fact_nadac_price
+    description: "Grain: one row per NDC product + effective date (after dedup). USD only."
+    columns:
+      - name: product_nadac_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product_nadac')
+                field: product_nadac_key
+      - name: effective_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: generic_effective_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: nadac_per_unit
+        tests: [not_null]
+
+  - name: fact_eg_price
+    description: "Grain: one row per Egyptian product (initial). EGP only, never vs USD."
+    columns:
+      - name: price_key
+        tests: [unique, not_null]
+      - name: product_eg_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product_eg')
+                field: product_eg_key
+      - name: price_egp
+        tests: [not_null]
